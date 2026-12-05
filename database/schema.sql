@@ -51,3 +51,44 @@ SELECT TABLE_NAME
 FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_TYPE = 'BASE TABLE'
 ORDER BY TABLE_NAME;
+
+CREATE TABLE FreelancerSkills (
+    FreelancerID INT NOT NULL,
+    SkillID INT NOT NULL,
+    ProficiencyLevel NVARCHAR(20) NOT NULL,
+    YearsOfExperience INT DEFAULT 0,
+
+    PRIMARY KEY (FreelancerID, SkillID),
+
+    FOREIGN KEY (FreelancerID)
+        REFERENCES Freelancers(FreelancerID),
+
+    FOREIGN KEY (SkillID)
+        REFERENCES Skills(SkillID),
+
+    CHECK (ProficiencyLevel IN
+        ('Beginner', 'Intermediate', 'Advanced', 'Expert')),
+
+    CHECK (YearsOfExperience >= 0)
+);
+GO
+CREATE TABLE FreelancerServices (
+    FreelancerID INT NOT NULL,
+    ServiceID INT NOT NULL,
+    ServiceRate DECIMAL(10,2) NOT NULL,
+    AvailabilityStatus NVARCHAR(20) NOT NULL DEFAULT 'Available',
+
+    PRIMARY KEY (FreelancerID, ServiceID),
+
+    FOREIGN KEY (FreelancerID)
+        REFERENCES Freelancers(FreelancerID),
+
+    FOREIGN KEY (ServiceID)
+        REFERENCES Services(ServiceID),
+
+    CHECK (ServiceRate >= 0),
+
+    CHECK (AvailabilityStatus IN ('Available', 'Unavailable'))
+);
+GO
+SELECT * FROM FreelancerServices;
