@@ -1,0 +1,53 @@
+IF DB_ID('FreelanceDB') IS NULL
+BEGIN
+    CREATE DATABASE FreelanceDB;
+END;
+GO
+
+USE FreelanceDB;
+GO
+CREATE TABLE Clients (
+    ClientID INT IDENTITY(1,1) PRIMARY KEY,
+    ClientName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(150) NOT NULL UNIQUE,
+    Phone NVARCHAR(20),
+    ClientType NVARCHAR(20) NOT NULL,
+    CreatedDate DATETIME2 DEFAULT SYSDATETIME(),
+
+    CHECK (ClientType IN ('Individual', 'Organization'))
+);
+GO
+SELECT * FROM Clients;
+
+CREATE TABLE Freelancers (
+    FreelancerID INT IDENTITY(1,1) PRIMARY KEY,
+    FullName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(150) NOT NULL UNIQUE,
+    Phone NVARCHAR(20),
+    ProfileTitle NVARCHAR(150) NOT NULL,
+    Bio NVARCHAR(1000),
+    HourlyRate DECIMAL(10,2) NOT NULL,
+    JoinedDate DATETIME2 DEFAULT SYSDATETIME(),
+    Status NVARCHAR(20) NOT NULL DEFAULT 'Active',
+
+    CHECK (HourlyRate >= 0),
+    CHECK (Status IN ('Active', 'Inactive'))
+);
+GO
+
+CREATE TABLE Skills (
+    SkillID INT IDENTITY(1,1) PRIMARY KEY,
+    SkillName NVARCHAR(100) NOT NULL UNIQUE,
+    Description NVARCHAR(500)
+);
+GO
+CREATE TABLE Services(
+    ServiceID INT IDENTITY(1,1) PRIMARY KEY,
+    ServiceName NVARCHAR(100) NOT NULL UNIQUE,
+    Description NVARCHAR(500)
+);
+GO
+SELECT TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE'
+ORDER BY TABLE_NAME;
