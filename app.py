@@ -1,6 +1,18 @@
+from auth import auth
+import os
+from dotenv import load_dotenv
+from flask_wtf.csrf import CSRFProtect
 from flask import Flask, render_template
 
 app = Flask(__name__)
+load_dotenv()
+
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+csrf = CSRFProtect(app)
+app.register_blueprint(auth)
 
 
 # Homepage

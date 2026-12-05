@@ -187,3 +187,73 @@ html {
     font-size: 14px;
     line-height: 1.6;
 }
+.page-header {
+    padding: 60px 5%;
+    border-bottom: 1px solid var(--border);
+}
+
+.page-header h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 400;
+    letter-spacing: -2px;
+    margin: 20px 0;
+}
+
+.page-header p {
+    font-size: 15px;
+    opacity: 0.8;
+}
+/* Authentication pages */
+
+.auth-container {
+    max-width: 460px;
+    margin: 70px auto;
+    padding: 40px;
+    background: #F5F4EC;
+    border: 1px solid #C4D0C7;
+    border-radius: 12px;
+    color: #203A32;
+}
+
+.auth-container h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.auth-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 28px 0;
+}
+
+.auth-container input,
+.auth-container select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid #C4D0C7;
+    border-radius: 6px;
+    background: white;
+    font: inherit;
+}
+
+.auth-container button {
+    padding: 15px;
+    margin-top: 10px;
+    background: #203A32;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.auth-container button:hover {
+    background: #45665A;
+}
+
+.auth-container a {
+    color: #203A32;
+    font-weight: 600;
+}
