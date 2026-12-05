@@ -199,3 +199,55 @@ GO
 
 SELECT * FROM Proposals;
 SELECT * FROM Assignments;
+CREATE TABLE Payments (
+    PaymentID INT IDENTITY(1,1) PRIMARY KEY,
+    AssignmentID INT NOT NULL,
+    Amount DECIMAL(12,2) NOT NULL,
+    PaymentDate DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    PaymentMethod NVARCHAR(30) NOT NULL,
+    PaymentStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending',
+
+    FOREIGN KEY (AssignmentID)
+        REFERENCES Assignments(AssignmentID),
+
+    CHECK (Amount > 0),
+
+    CHECK (PaymentMethod IN (
+        'Bank Transfer',
+        'Credit Card',
+        'Debit Card',
+        'Cash'
+    )),
+
+    CHECK (PaymentStatus IN (
+        'Pending',
+        'Completed',
+        'Failed'
+    ))
+);
+GO
+CREATE TABLE Reviews (
+    ReviewID INT IDENTITY(1,1) PRIMARY KEY,
+    AssignmentID INT NOT NULL,
+    ReviewerRole NVARCHAR(20) NOT NULL,
+    Rating INT NOT NULL,
+    Comments NVARCHAR(1000),
+    ReviewDate DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+
+    FOREIGN KEY (AssignmentID)
+        REFERENCES Assignments(AssignmentID),
+
+    UNIQUE (AssignmentID, ReviewerRole),
+
+    CHECK (Rating BETWEEN 1 AND 5),
+
+    CHECK (ReviewerRole IN (
+        'Client',
+        'Freelancer'
+    ))
+);
+GO
+SELECT TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE'
+ORDER BY TABLE_NAME;
