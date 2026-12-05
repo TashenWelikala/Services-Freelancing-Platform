@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-container">
+
+    <h1>Client Dashboard.</h1>
+    <p>Find talent and manage your AI projects.</p>
+
+    <a href="{{ url_for('freelancers') }}">
+        Browse Freelancers
+    </a>
+
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit">Logout</button>
+
+    </form>
+
+</section>
+
+{% endblock %}
