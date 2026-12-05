@@ -266,8 +266,18 @@ def logout():
 @role_required("Admin")
 def admin_dashboard():
 
-    return render_template("admin_dashboard.html")
+    from admin_data import get_admin_stats
 
+    try:
+        stats = get_admin_stats()
+
+        return render_template(
+            "admin_dashboard.html",
+            stats=stats
+        )
+
+    except pyodbc.Error:
+        return "Unable to load dashboard statistics.", 500
 
 
 # CLIENT DASHBOARD

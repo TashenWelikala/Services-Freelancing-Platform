@@ -2,24 +2,134 @@
 
 {% block content %}
 
-<section class="auth-container">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='admin.css') }}">
 
-    <h1>Admin Dashboard.</h1>
-    <p>Manage and monitor the platform.</p>
+<div class="admin-layout">
 
-    <a href="{{ url_for('reports') }}">
-        View Reports
-    </a>
+    <aside class="admin-sidebar">
 
-    <form method="POST" action="{{ url_for('auth.logout') }}">
+        <div class="admin-brand">
+            <h2>Intelligence.</h2>
+            <p>ADMIN WORKSPACE</p>
+        </div>
 
-        <input type="hidden" name="csrf_token"
-               value="{{ csrf_token() }}">
+        <span class="menu-label">MANAGEMENT</span>
 
-        <button type="submit">Logout</button>
+        <nav class="admin-nav">
 
-    </form>
+            <a href="{{ url_for('auth.admin_dashboard') }}"
+               class="active">Overview</a>
 
-</section>
+            <a href="{{ url_for('projects') }}">Projects</a>
+
+            <a href="{{ url_for('freelancers') }}">Freelancers</a>
+
+            <a href="{{ url_for('services') }}">Services</a>
+
+            <a href="{{ url_for('reports') }}">Reports</a>
+
+        </nav>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button class="admin-logout" type="submit">
+                Sign Out
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="admin-main">
+
+        <div class="admin-header">
+
+            <div>
+                <span class="admin-eyebrow">
+                    PLATFORM MANAGEMENT / 01
+                </span>
+
+                <h1>Overview.</h1>
+
+                <p>
+                    Monitor and manage your freelancing platform.
+                </p>
+            </div>
+
+            <span class="admin-role">Administrator</span>
+
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Users</span>
+                <h2>{{ stats.total_users }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Clients</span>
+                <h2>{{ stats.total_clients }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Freelancers</span>
+                <h2>{{ stats.total_freelancers }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Total Projects</span>
+                <h2>{{ stats.total_projects }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending Proposals</span>
+                <h2>{{ stats.pending_proposals }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Completed Payments (LKR)</span>
+                <h2>
+                    {{ "{:,.2f}".format(stats.total_revenue) }}
+                </h2>
+            </div>
+
+        </div>
+
+        <section class="admin-panel">
+
+            <h2>Platform management</h2>
+
+            <p>
+                Manage your projects, freelancers, services
+                and platform reports.
+            </p>
+
+            <div class="quick-actions">
+
+                <a href="{{ url_for('projects') }}">
+                    View Projects
+                </a>
+
+                <a href="{{ url_for('freelancers') }}">
+                    View Freelancers
+                </a>
+
+                <a href="{{ url_for('reports') }}">
+                    View Reports
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
 
 {% endblock %}
