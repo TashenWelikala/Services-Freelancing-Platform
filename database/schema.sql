@@ -92,3 +92,57 @@ CREATE TABLE FreelancerServices (
 );
 GO
 SELECT * FROM FreelancerServices;
+CREATE TABLE Projects (
+    ProjectID INT IDENTITY(1,1) PRIMARY KEY,
+    ClientID INT NOT NULL,
+    ServiceID INT NOT NULL,
+    ProjectTitle NVARCHAR(150) NOT NULL,
+    Description NVARCHAR(2000) NOT NULL,
+    Budget DECIMAL(12,2) NOT NULL,
+    PostedDate DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    Deadline DATE NOT NULL,
+    Status NVARCHAR(20) NOT NULL DEFAULT 'Open',
+
+    FOREIGN KEY (ClientID)
+        REFERENCES Clients(ClientID),
+
+    FOREIGN KEY (ServiceID)
+        REFERENCES Services(ServiceID),
+
+    CHECK (Budget > 0),
+
+    CHECK (Deadline >= CAST(PostedDate AS DATE)),
+
+    CHECK (Status IN (
+        'Open',
+        'Assigned',
+        'In Progress',
+        'Completed',
+        'Cancelled'
+    ))
+);
+GO
+CREATE TABLE ProjectRequirements (
+    ProjectID INT NOT NULL,
+    SkillID INT NOT NULL,
+    RequiredLevel NVARCHAR(20) NOT NULL,
+    Notes NVARCHAR(500),
+
+    PRIMARY KEY (ProjectID, SkillID),
+
+    FOREIGN KEY (ProjectID)
+        REFERENCES Projects(ProjectID),
+
+    FOREIGN KEY (SkillID)
+        REFERENCES Skills(SkillID),
+
+    CHECK (RequiredLevel IN (
+        'Beginner',
+        'Intermediate',
+        'Advanced',
+        'Expert'
+    ))
+);
+GO
+SELECT * FROM Projects;
+SELECT * FROM ProjectRequirements;
