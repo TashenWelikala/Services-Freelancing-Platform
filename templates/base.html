@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelance AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+          
+</head>
+<body>
+
+    <nav class="navbar">
+
+    <a class="logo" href="/">FREELANCE<br>/ AI.</a>
+
+    <div class="nav-links">
+        <a href="/">01 / Home</a>
+        <a href="/projects">02 / Projects</a>
+        <a href="/freelancers">03 / Freelancers</a>
+        <a href="/services">04 / Services</a>
+        <a href="/reports">05 / Reports</a>
+    </div>
+
+    <span class="nav-tag">THE FUTURE OF WORK</span>
+
+</nav>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>2026 Freelance AI. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

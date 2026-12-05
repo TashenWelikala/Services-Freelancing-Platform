@@ -1,0 +1,83 @@
+:root {
+    --background: #C4D0C7;
+    --surface: #F5F4EC;
+    --primary: #203A32;
+    --accent: #729D89;
+    --text: #17211D;
+    --border: #B2BFB5;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+.hero {
+    min-height: 80vh;
+    background-image: url("../images/hero.png");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6%;
+}
+
+.hero h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    color: #17211D;
+}
+
+.hero p {
+    font-size: 18px;
+    color: #203A32;
+}
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 5%;
+    border-bottom: 1px solid var(--border);
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -1px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.navbar a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.nav-links a {
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.nav-links a:hover {
+    text-decoration: underline;
+}
+
+.nav-tag {
+    font-size: 10px;
+    letter-spacing: 1px;
+}
