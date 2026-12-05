@@ -19,7 +19,13 @@
         <nav class="admin-nav">
 
             <a href="{{ url_for('auth.admin_dashboard') }}"
-               class="active">Overview</a>
+               class="active">
+                Overview
+            </a>
+
+            <a href="{{ url_for('admin_users.users') }}">
+                User Management
+            </a>
 
             <a href="{{ url_for('projects') }}">Projects</a>
 
@@ -34,7 +40,8 @@
         <form method="POST"
               action="{{ url_for('auth.logout') }}">
 
-            <input type="hidden" name="csrf_token"
+            <input type="hidden"
+                   name="csrf_token"
                    value="{{ csrf_token() }}">
 
             <button class="admin-logout" type="submit">
@@ -50,6 +57,7 @@
         <div class="admin-header">
 
             <div>
+
                 <span class="admin-eyebrow">
                     PLATFORM MANAGEMENT / 01
                 </span>
@@ -59,6 +67,7 @@
                 <p>
                     Monitor and manage your freelancing platform.
                 </p>
+
             </div>
 
             <span class="admin-role">Administrator</span>
@@ -103,14 +112,15 @@
 
         <section class="admin-panel">
 
-            <h2>Platform management</h2>
+            <h2>Platform Management</h2>
 
-            <p>
-                Manage your projects, freelancers, services
-                and platform reports.
-            </p>
+            <p>Manage accounts and monitor platform operations.</p>
 
             <div class="quick-actions">
+
+                <a href="{{ url_for('admin_users.users') }}">
+                    Manage Users
+                </a>
 
                 <a href="{{ url_for('projects') }}">
                     View Projects

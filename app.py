@@ -1,8 +1,11 @@
 import os
+
 from dotenv import load_dotenv
 from flask_wtf.csrf import CSRFProtect
 from flask import Flask, render_template
+
 from auth import auth, role_required
+from admin_users import admin_users
 
 app = Flask(__name__)
 
@@ -15,6 +18,7 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 csrf = CSRFProtect(app)
 
 app.register_blueprint(auth)
+app.register_blueprint(admin_users)
 
 
 @app.route("/")
