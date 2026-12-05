@@ -27,18 +27,28 @@
                 User Management
             </a>
 
+            <a href="{{ url_for('admin_profiles.profiles',
+                                kind='clients') }}">
+                Clients
+            </a>
+
+            <a href="{{ url_for('admin_profiles.profiles',
+                                kind='freelancers') }}">
+                Freelancers
+            </a>
+
             <a href="{{ url_for('admin_catalog.catalog',
                                 kind='skills') }}">
                 Skills & Services
             </a>
 
-            <a href="{{ url_for('projects') }}">Projects</a>
-
-            <a href="{{ url_for('freelancers') }}">
-                Freelancers
+            <a href="{{ url_for('projects') }}">
+                Projects
             </a>
 
-            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('reports') }}">
+                Reports
+            </a>
 
         </nav>
 
@@ -62,6 +72,7 @@
         <div class="admin-header">
 
             <div>
+
                 <span class="admin-eyebrow">
                     PLATFORM MANAGEMENT / 01
                 </span>
@@ -71,6 +82,7 @@
                 <p>
                     Monitor and manage your freelancing platform.
                 </p>
+
             </div>
 
             <span class="admin-role">Administrator</span>
@@ -105,10 +117,13 @@
             </div>
 
             <div class="stat-card">
+
                 <span>Completed Payments (LKR)</span>
+
                 <h2>
                     {{ "{:,.2f}".format(stats.total_revenue) }}
                 </h2>
+
             </div>
 
         </div>
@@ -123,6 +138,16 @@
 
                 <a href="{{ url_for('admin_users.users') }}">
                     Manage Users
+                </a>
+
+                <a href="{{ url_for('admin_profiles.profiles',
+                                    kind='clients') }}">
+                    Manage Clients
+                </a>
+
+                <a href="{{ url_for('admin_profiles.profiles',
+                                    kind='freelancers') }}">
+                    Manage Freelancers
                 </a>
 
                 <a href="{{ url_for('admin_catalog.catalog',
