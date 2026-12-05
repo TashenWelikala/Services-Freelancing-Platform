@@ -146,3 +146,56 @@ CREATE TABLE ProjectRequirements (
 GO
 SELECT * FROM Projects;
 SELECT * FROM ProjectRequirements;
+
+CREATE TABLE Proposals (
+    ProposalID INT IDENTITY(1,1) PRIMARY KEY,
+    ProjectID INT NOT NULL,
+    FreelancerID INT NOT NULL,
+    BidAmount DECIMAL(12,2) NOT NULL,
+    DeliveryDays INT NOT NULL,
+    CoverLetter NVARCHAR(2000),
+    ProposalDate DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    ProposalStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending',
+
+    FOREIGN KEY (ProjectID)
+        REFERENCES Projects(ProjectID),
+
+    FOREIGN KEY (FreelancerID)
+        REFERENCES Freelancers(FreelancerID),
+
+    UNIQUE (ProjectID, FreelancerID),
+
+    CHECK (BidAmount > 0),
+
+    CHECK (DeliveryDays > 0),
+
+    CHECK (ProposalStatus IN (
+        'Pending',
+        'Accepted',
+        'Rejected'
+    ))
+);
+GO
+CREATE TABLE Assignments (
+    AssignmentID INT IDENTITY(1,1) PRIMARY KEY,
+    ProposalID INT NOT NULL UNIQUE,
+    StartDate DATE NOT NULL,
+    EndDate DATE,
+    AssignmentStatus NVARCHAR(20) NOT NULL DEFAULT 'Assigned',
+
+    FOREIGN KEY (ProposalID)
+        REFERENCES Proposals(ProposalID),
+
+    CHECK (EndDate IS NULL OR EndDate >= StartDate),
+
+    CHECK (AssignmentStatus IN (
+        'Assigned',
+        'In Progress',
+        'Completed',
+        'Cancelled'
+    ))
+);
+GO
+
+SELECT * FROM Proposals;
+SELECT * FROM Assignments;
