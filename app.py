@@ -6,6 +6,7 @@ from flask import Flask, render_template
 
 from auth import auth, role_required
 from admin_users import admin_users
+from admin_catalog import admin_catalog
 
 app = Flask(__name__)
 
@@ -19,6 +20,7 @@ csrf = CSRFProtect(app)
 
 app.register_blueprint(auth)
 app.register_blueprint(admin_users)
+app.register_blueprint(admin_catalog)
 
 
 @app.route("/")
