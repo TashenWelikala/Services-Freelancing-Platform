@@ -27,6 +27,7 @@ from payment_management import payment_management
 from review_management import review_management
 from admin_reports import load_reports
 from service_management import browse_services
+from admin_projects import load_admin_projects
 
 
 app = Flask(__name__)
@@ -76,6 +77,12 @@ def services():
 @role_required("Admin")
 def reports():
     return load_reports()
+
+
+@app.route("/admin/projects")
+@role_required("Admin")
+def admin_projects():
+    return load_admin_projects()
 
 
 if __name__ == "__main__":
