@@ -26,20 +26,14 @@
 
         <article class="project-card">
 
-            <span class="project-category">
-                01 / PROJECTS
-            </span>
+            <span class="project-category">01 / PROJECTS</span>
 
             <h2>My Projects</h2>
 
-            <p>
-                Publish new projects and manage existing work.
-            </p>
+            <p>Publish new projects and manage existing work.</p>
 
             <a class="project-button"
-               href="{{ url_for(
-                   'project_management.client_projects'
-               ) }}">
+               href="{{ url_for('project_management.client_projects') }}">
                 Manage Projects
             </a>
 
@@ -47,21 +41,14 @@
 
         <article class="project-card">
 
-            <span class="project-category">
-                02 / APPLICATIONS
-            </span>
+            <span class="project-category">02 / APPLICATIONS</span>
 
             <h2>Received Proposals</h2>
 
-            <p>
-                Review freelancer applications,
-                compare bids and hire talent.
-            </p>
+            <p>Review applications, compare bids and hire talent.</p>
 
             <a class="project-button"
-               href="{{ url_for(
-                   'client_proposals.received_proposals'
-               ) }}">
+               href="{{ url_for('client_proposals.received_proposals') }}">
                 View Proposals
             </a>
 
@@ -69,15 +56,26 @@
 
         <article class="project-card">
 
-            <span class="project-category">
-                03 / TALENT
-            </span>
+            <span class="project-category">03 / ASSIGNMENTS</span>
+
+            <h2>My Assignments</h2>
+
+            <p>Monitor hired freelancers and confirm project completion.</p>
+
+            <a class="project-button"
+               href="{{ url_for('assignment_management.assignments') }}">
+                View Assignments
+            </a>
+
+        </article>
+
+        <article class="project-card">
+
+            <span class="project-category">04 / TALENT</span>
 
             <h2>Discover Freelancers</h2>
 
-            <p>
-                Find professionals with specialized AI skills.
-            </p>
+            <p>Find professionals with specialized AI skills.</p>
 
             <a class="project-button"
                href="{{ url_for('freelancers') }}">
@@ -88,15 +86,11 @@
 
         <article class="project-card">
 
-            <span class="project-category">
-                04 / EXPLORE
-            </span>
+            <span class="project-category">05 / EXPLORE</span>
 
             <h2>Explore Projects</h2>
 
-            <p>
-                Discover opportunities across the platform.
-            </p>
+            <p>Discover opportunities across the platform.</p>
 
             <a class="project-button"
                href="{{ url_for('projects') }}">
@@ -114,11 +108,8 @@
                name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <button class="project-secondary"
-                type="submit">
-
+        <button class="project-secondary" type="submit">
             Sign Out
-
         </button>
 
     </form>

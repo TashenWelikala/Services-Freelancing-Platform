@@ -17,7 +17,7 @@
 
         <p>
             Discover AI opportunities, submit proposals
-            and build your professional career.
+            and manage your assigned work.
         </p>
 
     </header>
@@ -32,10 +32,7 @@
 
             <h2>Find Projects</h2>
 
-            <p>
-                Explore available AI projects and connect
-                with potential clients.
-            </p>
+            <p>Explore available AI projects.</p>
 
             <a class="project-button"
                href="{{ url_for('projects') }}">
@@ -52,15 +49,10 @@
 
             <h2>My Proposals</h2>
 
-            <p>
-                View your submitted proposals and track
-                their current status.
-            </p>
+            <p>View submitted proposals and track their status.</p>
 
             <a class="project-button"
-               href="{{ url_for(
-                   'proposal_management.my_proposals'
-               ) }}">
+               href="{{ url_for('proposal_management.my_proposals') }}">
                 View Proposals
             </a>
 
@@ -69,15 +61,29 @@
         <article class="project-card">
 
             <span class="project-category">
-                03 / SERVICES
+                03 / ASSIGNMENTS
+            </span>
+
+            <h2>My Assignments</h2>
+
+            <p>Start assigned projects and monitor ongoing work.</p>
+
+            <a class="project-button"
+               href="{{ url_for('assignment_management.assignments') }}">
+                View Assignments
+            </a>
+
+        </article>
+
+        <article class="project-card">
+
+            <span class="project-category">
+                04 / SERVICES
             </span>
 
             <h2>Explore Services</h2>
 
-            <p>
-                Discover AI service categories across
-                the platform.
-            </p>
+            <p>Discover AI service categories.</p>
 
             <a class="project-button"
                href="{{ url_for('services') }}">
