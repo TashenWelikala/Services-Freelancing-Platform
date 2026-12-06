@@ -16,8 +16,8 @@
         <h1>Your talent. Your future.</h1>
 
         <p>
-            Discover AI opportunities, submit proposals
-            and manage your assigned work.
+            Discover AI opportunities, manage your work
+            and build your professional presence.
         </p>
 
     </header>
@@ -49,7 +49,7 @@
 
             <h2>My Proposals</h2>
 
-            <p>View submitted proposals and track their status.</p>
+            <p>Track your submitted project proposals.</p>
 
             <a class="project-button"
                href="{{ url_for('proposal_management.my_proposals') }}">
@@ -66,7 +66,7 @@
 
             <h2>My Assignments</h2>
 
-            <p>Start assigned projects and monitor ongoing work.</p>
+            <p>Manage assigned projects and monitor progress.</p>
 
             <a class="project-button"
                href="{{ url_for('assignment_management.assignments') }}">
@@ -78,7 +78,24 @@
         <article class="project-card">
 
             <span class="project-category">
-                04 / SERVICES
+                04 / PROFESSIONAL PROFILE
+            </span>
+
+            <h2>My Profile</h2>
+
+            <p>Manage your professional information, skills and services.</p>
+
+            <a class="project-button"
+               href="{{ url_for('freelancer_management.profile') }}">
+                Edit Profile
+            </a>
+
+        </article>
+
+        <article class="project-card">
+
+            <span class="project-category">
+                05 / SERVICES
             </span>
 
             <h2>Explore Services</h2>

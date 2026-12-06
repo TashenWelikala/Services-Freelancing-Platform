@@ -18,6 +18,11 @@ from proposal_management import proposal_management
 from client_proposals import client_proposals
 from assignment_management import assignment_management
 
+from freelancer_management import (
+    freelancer_management,
+    browse_freelancers
+)
+
 
 app = Flask(__name__)
 
@@ -37,6 +42,7 @@ app.register_blueprint(project_management)
 app.register_blueprint(proposal_management)
 app.register_blueprint(client_proposals)
 app.register_blueprint(assignment_management)
+app.register_blueprint(freelancer_management)
 
 
 @app.route("/")
@@ -51,7 +57,7 @@ def projects():
 
 @app.route("/freelancers")
 def freelancers():
-    return render_template("freelancers.html")
+    return browse_freelancers()
 
 
 @app.route("/services")
