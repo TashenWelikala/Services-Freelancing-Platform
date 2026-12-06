@@ -26,6 +26,7 @@ from freelancer_management import (
 from payment_management import payment_management
 from review_management import review_management
 from admin_reports import load_reports
+from service_management import browse_services
 
 
 app = Flask(__name__)
@@ -68,7 +69,7 @@ def freelancers():
 
 @app.route("/services")
 def services():
-    return render_template("services.html")
+    return browse_services()
 
 
 @app.route("/reports")
