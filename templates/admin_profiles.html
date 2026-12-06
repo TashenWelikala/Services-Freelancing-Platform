@@ -107,66 +107,7 @@
 
 <div class="admin-layout">
 
-    <aside class="admin-sidebar">
-
-        <div class="admin-brand">
-            <h2>Intelligence.</h2>
-            <p>ADMIN WORKSPACE</p>
-        </div>
-
-        <span class="menu-label">MANAGEMENT</span>
-
-        <nav class="admin-nav">
-
-            <a href="{{ url_for('auth.admin_dashboard') }}">
-                Overview
-            </a>
-
-            <a href="{{ url_for('admin_users.users') }}">
-                User Management
-            </a>
-
-            <a href="{{ url_for('admin_profiles.profiles',
-                                kind='clients') }}"
-               class="{{ 'active' if kind == 'clients' else '' }}">
-                Clients
-            </a>
-
-            <a href="{{ url_for('admin_profiles.profiles',
-                                kind='freelancers') }}"
-               class="{{ 'active' if kind == 'freelancers' else '' }}">
-                Freelancers
-            </a>
-
-            <a href="{{ url_for('admin_catalog.catalog',
-                                kind='skills') }}">
-                Skills & Services
-            </a>
-
-            <a href="{{ url_for('projects') }}">
-                Projects
-            </a>
-
-            <a href="{{ url_for('reports') }}">
-                Reports
-            </a>
-
-        </nav>
-
-        <form method="POST"
-              action="{{ url_for('auth.logout') }}">
-
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{ csrf_token() }}">
-
-            <button class="admin-logout" type="submit">
-                Sign Out
-            </button>
-
-        </form>
-
-    </aside>
+    {% include "admin_sidebar.html" %}
 
     <main class="admin-main">
 
