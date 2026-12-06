@@ -8,7 +8,8 @@ from flask import (
     url_for,
     session,
     flash,
-    abort
+    abort,
+    current_app
 )
 
 from auth import role_required
@@ -28,15 +29,14 @@ PAYMENT_METHODS = (
 )
 
 
-# ==========================================
 # VIEW PAYMENTS
-# ==========================================
 
 @payment_management.route("/payments")
 @role_required("Client", "Freelancer")
 def payments():
 
     connection = None
+
     role = session["role"]
     user_id = session["user_id"]
 
@@ -76,6 +76,8 @@ def payments():
                 ON a.AssignmentID = pay.AssignmentID
 
             WHERE a.AssignmentStatus = 'Completed'
+              AND p.Status = 'Completed'
+              AND pr.ProposalStatus = 'Accepted'
         """
 
         if role == "Client":
@@ -92,11 +94,35 @@ def payments():
 
         records = cursor.fetchall()
 
-        total_paid = sum(
-            record.Amount
-            for record in records
-            if record.PaymentStatus == "Completed"
-        )
+        # CALCULATE TOTAL PAYMENTS
+
+        if role == "Freelancer":
+
+            cursor.execute("""
+                SELECT
+                    dbo.fn_FreelancerTotalEarnings(
+                        FreelancerID
+                    ) AS TotalEarnings
+
+                FROM Freelancers
+
+                WHERE UserID = ?
+
+            """, (user_id,))
+
+            result = cursor.fetchone()
+
+            total_paid = (
+                result.TotalEarnings if result else 0
+            )
+
+        else:
+
+            total_paid = sum(
+                record.Amount
+                for record in records
+                if record.PaymentStatus == "Completed"
+            )
 
         total_unpaid = sum(
             record.BidAmount
@@ -115,6 +141,10 @@ def payments():
 
     except pyodbc.Error:
 
+        current_app.logger.exception(
+            "Unable to load payments."
+        )
+
         return "Unable to load payments.", 500
 
     finally:
@@ -123,9 +153,7 @@ def payments():
             connection.close()
 
 
-# ==========================================
-# RECORD PAYMENT
-# ==========================================
+# RECORD PAYMENT USING STORED PROCEDURE
 
 @payment_management.route(
     "/payments/<int:assignment_id>/record",
@@ -148,101 +176,61 @@ def record_payment(assignment_id):
         connection = get_connection()
         cursor = connection.cursor()
 
-        # CHECK ASSIGNMENT OWNERSHIP
-
         cursor.execute("""
-            SELECT
-                a.AssignmentID,
-                a.AssignmentStatus,
-                p.Status AS ProjectStatus,
-                pr.ProposalStatus,
-                pr.BidAmount
-
-            FROM Assignments a WITH (UPDLOCK, HOLDLOCK)
-
-            INNER JOIN Proposals pr
-                ON a.ProposalID = pr.ProposalID
-
-            INNER JOIN Projects p
-                ON pr.ProjectID = p.ProjectID
-
-            INNER JOIN Clients c
-                ON p.ClientID = c.ClientID
-
-            WHERE a.AssignmentID = ?
-              AND c.UserID = ?
-
+            EXEC dbo.sp_RecordPayment
+                @AssignmentID = ?,
+                @UserID = ?,
+                @PaymentMethod = ?
         """, (
             assignment_id,
-            session["user_id"]
-        ))
-
-        assignment = cursor.fetchone()
-
-        if not assignment:
-            abort(404)
-
-        # CHECK PROJECT COMPLETION
-
-        if (
-            assignment.AssignmentStatus != "Completed"
-            or assignment.ProjectStatus != "Completed"
-            or assignment.ProposalStatus != "Accepted"
-        ):
-
-            flash("The project must be completed first.")
-
-            return redirect(url_for(
-                "payment_management.payments"
-            ))
-
-        # PREVENT DUPLICATE PAYMENTS
-
-        cursor.execute("""
-            SELECT PaymentID
-            FROM Payments
-            WHERE AssignmentID = ?
-        """, (assignment_id,))
-
-        if cursor.fetchone():
-
-            flash("A payment has already been recorded.")
-
-            return redirect(url_for(
-                "payment_management.payments"
-            ))
-
-        # RECORD AGREED PAYMENT AMOUNT
-
-        cursor.execute("""
-            INSERT INTO Payments
-            (
-                AssignmentID,
-                Amount,
-                PaymentMethod,
-                PaymentStatus
-            )
-            VALUES (?, ?, ?, 'Completed')
-        """, (
-            assignment_id,
-            assignment.BidAmount,
+            session["user_id"],
             payment_method
         ))
 
         connection.commit()
 
-        flash("Demonstration payment recorded successfully.")
+        flash(
+            "Demonstration payment recorded successfully."
+        )
 
         return redirect(url_for(
             "payment_management.payments"
         ))
 
-    except pyodbc.Error:
+    except pyodbc.Error as error:
 
         if connection is not None:
             connection.rollback()
 
-        return "Unable to record payment.", 500
+        error_text = str(error)
+
+        messages = {
+            52004: "Invalid payment method.",
+            52005: "Assignment is incomplete or access is denied.",
+            52006: "A payment has already been recorded.",
+            51001: "Payment requires a completed assignment.",
+            51002: "Payment amount must match the accepted proposal."
+        }
+
+        for code, message in messages.items():
+
+            if f"({code})" in error_text:
+
+                flash(message)
+
+                return redirect(url_for(
+                    "payment_management.payments"
+                ))
+
+        current_app.logger.exception(
+            "Payment operation failed."
+        )
+
+        flash("Unable to record payment.")
+
+        return redirect(url_for(
+            "payment_management.payments"
+        ))
 
     finally:
 

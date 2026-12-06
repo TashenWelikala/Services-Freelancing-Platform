@@ -1,6 +1,6 @@
 import pyodbc
 
-from flask import render_template
+from flask import render_template, current_app
 
 from db import get_connection
 
@@ -14,16 +14,17 @@ def load_reports():
         connection = get_connection()
         cursor = connection.cursor()
 
-      
         # PLATFORM SUMMARY
-        
 
         cursor.execute("""
             SELECT
-                (SELECT COUNT(*) FROM Projects)
+
+                (SELECT COUNT(*)
+                 FROM dbo.vw_ProjectOverview)
                     AS TotalProjects,
 
-                (SELECT COUNT(*) FROM Projects
+                (SELECT COUNT(*)
+                 FROM dbo.vw_ProjectOverview
                  WHERE Status = 'Completed')
                     AS CompletedProjects,
 
@@ -61,9 +62,7 @@ def load_reports():
             if summary.TotalProjects else 0
         )
 
-        
-        # PROJECT STATUS REPORT
-        
+        # PROJECT STATUS REPORT USING VIEW
 
         cursor.execute("""
             SELECT
@@ -71,138 +70,85 @@ def load_reports():
                 COUNT(*) AS TotalProjects,
                 SUM(Budget) AS TotalBudget,
                 AVG(Budget) AS AverageBudget
-            FROM Projects
+
+            FROM dbo.vw_ProjectOverview
+
             GROUP BY Status
+
             ORDER BY TotalProjects DESC
         """)
 
         project_report = cursor.fetchall()
 
-       
         # PROPOSAL STATUS REPORT
-        
 
         cursor.execute("""
             SELECT
                 ProposalStatus,
                 COUNT(*) AS TotalProposals,
                 AVG(BidAmount) AS AverageBid,
-                AVG(CAST(DeliveryDays AS DECIMAL(10, 2)))
-                    AS AverageDelivery
+
+                AVG(CAST(
+                    DeliveryDays AS DECIMAL(10, 2)
+                )) AS AverageDelivery
+
             FROM Proposals
+
             GROUP BY ProposalStatus
+
             ORDER BY TotalProposals DESC
         """)
 
         proposal_report = cursor.fetchall()
 
-       
-        # SERVICE DEMAND REPORT
-        
+        # SERVICE DEMAND REPORT USING VIEW
 
         cursor.execute("""
             SELECT
                 s.ServiceName,
                 COUNT(p.ProjectID) AS TotalProjects,
-                COALESCE(SUM(p.Budget), 0) AS TotalBudget,
+
+                COALESCE(SUM(p.Budget), 0)
+                    AS TotalBudget,
+
                 AVG(p.Budget) AS AverageBudget
+
             FROM Services s
-            LEFT JOIN Projects p
+
+            LEFT JOIN dbo.vw_ProjectOverview p
                 ON s.ServiceID = p.ServiceID
+
             GROUP BY
                 s.ServiceID,
                 s.ServiceName
+
             ORDER BY TotalProjects DESC,
                      s.ServiceName
         """)
 
         service_report = cursor.fetchall()
 
-  
-        # FREELANCER PERFORMANCE REPORT
-        
+        # FREELANCER PERFORMANCE USING VIEW
 
         cursor.execute("""
-            WITH AssignmentStats AS
-            (
-                SELECT
-                    pr.FreelancerID,
-
-                    COUNT(a.AssignmentID)
-                        AS TotalAssignments,
-
-                    SUM(
-                        CASE
-                            WHEN a.AssignmentStatus = 'Completed'
-                            THEN 1
-                            ELSE 0
-                        END
-                    ) AS CompletedAssignments
-
-                FROM Proposals pr
-
-                INNER JOIN Assignments a
-                    ON pr.ProposalID = a.ProposalID
-
-                GROUP BY pr.FreelancerID
-            ),
-
-            RatingStats AS
-            (
-                SELECT
-                    pr.FreelancerID,
-
-                    AVG(CAST(r.Rating AS DECIMAL(10, 2)))
-                        AS AverageRating,
-
-                    COUNT(r.ReviewID) AS ReviewCount
-
-                FROM Reviews r
-
-                INNER JOIN Assignments a
-                    ON r.AssignmentID = a.AssignmentID
-
-                INNER JOIN Proposals pr
-                    ON a.ProposalID = pr.ProposalID
-
-                WHERE r.ReviewerRole = 'Client'
-                  AND a.AssignmentStatus = 'Completed'
-
-                GROUP BY pr.FreelancerID
-            )
-
             SELECT
-                f.FullName,
-                f.ProfileTitle,
+                FullName,
+                ProfileTitle,
+                TotalAssignments,
+                CompletedAssignments,
+                AverageRating,
+                ReviewCount,
+                TotalEarnings
 
-                COALESCE(a.TotalAssignments, 0)
-                    AS TotalAssignments,
-
-                COALESCE(a.CompletedAssignments, 0)
-                    AS CompletedAssignments,
-
-                r.AverageRating,
-
-                COALESCE(r.ReviewCount, 0)
-                    AS ReviewCount
-
-            FROM Freelancers f
-
-            LEFT JOIN AssignmentStats a
-                ON f.FreelancerID = a.FreelancerID
-
-            LEFT JOIN RatingStats r
-                ON f.FreelancerID = r.FreelancerID
+            FROM dbo.vw_FreelancerPerformance
 
             ORDER BY CompletedAssignments DESC,
-                     f.FullName
+                     FullName
         """)
 
         freelancer_report = cursor.fetchall()
 
-        
         # PAYMENT REPORT
-       
 
         cursor.execute("""
             SELECT
@@ -211,17 +157,19 @@ def load_reports():
                 COUNT(*) AS TotalTransactions,
                 SUM(Amount) AS TotalAmount,
                 AVG(Amount) AS AverageAmount
+
             FROM Payments
+
             GROUP BY
                 PaymentMethod,
                 PaymentStatus
+
             ORDER BY TotalAmount DESC
         """)
 
         payment_report = cursor.fetchall()
 
-        # MONTHLY PROJECT REPORT
-        
+        # MONTHLY PROJECT REPORT USING VIEW
 
         cursor.execute("""
             SELECT
@@ -232,9 +180,11 @@ def load_reports():
 
                 SUM(Budget) AS TotalBudget
 
-            FROM Projects
+            FROM dbo.vw_ProjectOverview
 
-            GROUP BY CONVERT(CHAR(7), PostedDate, 120)
+            GROUP BY CONVERT(
+                CHAR(7), PostedDate, 120
+            )
 
             ORDER BY ReportMonth DESC
         """)
@@ -255,6 +205,10 @@ def load_reports():
         )
 
     except pyodbc.Error:
+
+        current_app.logger.exception(
+            "Report generation failed."
+        )
 
         return "Unable to generate reports.", 500
 

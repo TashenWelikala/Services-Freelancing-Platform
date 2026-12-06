@@ -8,7 +8,8 @@ from flask import (
     url_for,
     session,
     flash,
-    abort
+    abort,
+    current_app
 )
 
 from auth import role_required
@@ -20,9 +21,7 @@ client_proposals = Blueprint(
 )
 
 
-# ==========================================
 # VIEW RECEIVED PROPOSALS
-# ==========================================
 
 @client_proposals.route("/client/proposals")
 @role_required("Client")
@@ -95,9 +94,7 @@ def received_proposals():
             connection.close()
 
 
-# ==========================================
 # ACCEPT OR REJECT PROPOSALS
-# ==========================================
 
 @client_proposals.route(
     "/client/projects/<int:project_id>/proposals/<int:proposal_id>",
@@ -118,172 +115,20 @@ def update_proposal(project_id, proposal_id):
         connection = get_connection()
         cursor = connection.cursor()
 
-        # CHECK PROJECT OWNERSHIP AND LOCK PROJECT
+        # ACCEPT USING STORED PROCEDURE
 
-        cursor.execute("""
-            SELECT
-                p.ProjectID,
-                p.Status,
-                CASE
-                    WHEN p.Deadline >= CAST(SYSDATETIME() AS DATE)
-                    THEN 1
-                    ELSE 0
-                END AS ValidDeadline
+        if action == "accept":
 
-            FROM Projects p WITH (UPDLOCK, HOLDLOCK)
-
-            INNER JOIN Clients c
-                ON p.ClientID = c.ClientID
-
-            WHERE p.ProjectID = ?
-              AND c.UserID = ?
-
-        """, (project_id, session["user_id"]))
-
-        project = cursor.fetchone()
-
-        if not project:
-            abort(404)
-
-        if project.Status != "Open":
-
-            flash("This project is no longer open.")
-
-            return redirect(url_for(
-                "client_proposals.received_proposals"
+            cursor.execute("""
+                EXEC dbo.sp_AcceptProposal
+                    @ProjectID = ?,
+                    @ProposalID = ?,
+                    @UserID = ?
+            """, (
+                project_id,
+                proposal_id,
+                session["user_id"]
             ))
-
-        # CHECK PROPOSAL DETAILS
-
-        cursor.execute("""
-            SELECT
-                pr.ProposalID,
-                pr.ProposalStatus,
-                f.Status AS FreelancerStatus,
-                u.IsActive
-
-            FROM Proposals pr WITH (UPDLOCK, HOLDLOCK)
-
-            INNER JOIN Freelancers f
-                ON pr.FreelancerID = f.FreelancerID
-
-            INNER JOIN Users u
-                ON f.UserID = u.UserID
-
-            WHERE pr.ProposalID = ?
-              AND pr.ProjectID = ?
-
-        """, (proposal_id, project_id))
-
-        proposal = cursor.fetchone()
-
-        if not proposal:
-            abort(404)
-
-        if proposal.ProposalStatus != "Pending":
-
-            flash("This proposal has already been processed.")
-
-            return redirect(url_for(
-                "client_proposals.received_proposals"
-            ))
-
-        # REJECT PROPOSAL
-
-        if action == "reject":
-
-            cursor.execute("""
-                UPDATE Proposals
-                SET ProposalStatus = 'Rejected'
-                WHERE ProposalID = ?
-            """, (proposal_id,))
-
-            connection.commit()
-
-            flash("Proposal rejected successfully.")
-
-        # ACCEPT PROPOSAL
-
-        elif action == "accept":
-
-            if (
-                not project.ValidDeadline
-                or not proposal.IsActive
-                or proposal.FreelancerStatus != "Active"
-            ):
-
-                flash("This proposal cannot be accepted.")
-
-                return redirect(url_for(
-                    "client_proposals.received_proposals"
-                ))
-
-            # PREVENT MULTIPLE ASSIGNMENTS
-
-            cursor.execute("""
-                SELECT TOP 1 pr.ProposalID
-
-                FROM Proposals pr
-
-                LEFT JOIN Assignments a
-                    ON pr.ProposalID = a.ProposalID
-
-                WHERE pr.ProjectID = ?
-                  AND (
-                      pr.ProposalStatus = 'Accepted'
-                      OR a.AssignmentID IS NOT NULL
-                  )
-            """, (project_id,))
-
-            if cursor.fetchone():
-
-                flash("This project already has an assignment.")
-
-                return redirect(url_for(
-                    "client_proposals.received_proposals"
-                ))
-
-            # ACCEPT SELECTED PROPOSAL
-
-            cursor.execute("""
-                UPDATE Proposals
-                SET ProposalStatus = 'Accepted'
-                WHERE ProposalID = ?
-            """, (proposal_id,))
-
-            # REJECT OTHER PENDING PROPOSALS
-
-            cursor.execute("""
-                UPDATE Proposals
-                SET ProposalStatus = 'Rejected'
-                WHERE ProjectID = ?
-                  AND ProposalID <> ?
-                  AND ProposalStatus = 'Pending'
-            """, (project_id, proposal_id))
-
-            # CREATE PROJECT ASSIGNMENT
-
-            cursor.execute("""
-                INSERT INTO Assignments
-                (
-                    ProposalID,
-                    StartDate,
-                    AssignmentStatus
-                )
-                VALUES (
-                    ?,
-                    CAST(SYSDATETIME() AS DATE),
-                    'Assigned'
-                )
-            """, (proposal_id,))
-
-            # UPDATE PROJECT STATUS
-
-            cursor.execute("""
-                UPDATE Projects
-                SET Status = 'Assigned'
-                WHERE ProjectID = ?
-            """, (project_id,))
 
             connection.commit()
 
@@ -291,27 +136,113 @@ def update_proposal(project_id, proposal_id):
                 "Proposal accepted and assignment created successfully."
             )
 
+        # REJECT PROPOSAL
+
+        elif action == "reject":
+
+            cursor.execute("""
+                SELECT p.ProjectID, p.Status
+
+                FROM Projects p WITH (UPDLOCK, HOLDLOCK)
+
+                INNER JOIN Clients c
+                    ON p.ClientID = c.ClientID
+
+                WHERE p.ProjectID = ?
+                  AND c.UserID = ?
+
+            """, (
+                project_id,
+                session["user_id"]
+            ))
+
+            project = cursor.fetchone()
+
+            if not project:
+                abort(404)
+
+            if project.Status != "Open":
+
+                flash("This project is no longer open.")
+
+                return redirect(url_for(
+                    "client_proposals.received_proposals"
+                ))
+
+            cursor.execute("""
+                SELECT ProposalID, ProposalStatus
+                FROM Proposals WITH (UPDLOCK, HOLDLOCK)
+                WHERE ProposalID = ?
+                  AND ProjectID = ?
+            """, (
+                proposal_id,
+                project_id
+            ))
+
+            proposal = cursor.fetchone()
+
+            if not proposal:
+                abort(404)
+
+            if proposal.ProposalStatus != "Pending":
+
+                flash("This proposal has already been processed.")
+
+                return redirect(url_for(
+                    "client_proposals.received_proposals"
+                ))
+
+            cursor.execute("""
+                UPDATE Proposals
+                SET ProposalStatus = 'Rejected'
+                WHERE ProposalID = ?
+                  AND ProjectID = ?
+                  AND ProposalStatus = 'Pending'
+            """, (
+                proposal_id,
+                project_id
+            ))
+
+            connection.commit()
+
+            flash("Proposal rejected successfully.")
+
         return redirect(url_for(
             "client_proposals.received_proposals"
         ))
 
-    except pyodbc.IntegrityError:
+    except pyodbc.Error as error:
 
         if connection is not None:
             connection.rollback()
 
-        flash("Unable to process proposal due to a database constraint.")
+        error_text = str(error)
+
+        messages = {
+            52001: "Project is unavailable or access is denied.",
+            52002: "Proposal is invalid or unavailable.",
+            52003: "This project already has an assignment."
+        }
+
+        for code, message in messages.items():
+
+            if f"({code})" in error_text:
+
+                flash(message)
+
+                return redirect(url_for(
+                    "client_proposals.received_proposals"
+                ))
+
+        current_app.logger.exception(
+            "Proposal operation failed."
+        )
+
+        flash("Unable to process proposal.")
 
         return redirect(url_for(
             "client_proposals.received_proposals"
         ))
-
-    except pyodbc.Error:
-
-        if connection is not None:
-            connection.rollback()
-
-        return "Unable to process proposal.", 500
 
     finally:
 
