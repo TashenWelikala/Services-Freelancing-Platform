@@ -24,10 +24,16 @@
 
     {% set cards = [
         (
-            'My Projects',
-            'Publish new projects and manage existing work.',
-            'Manage Projects',
+            'Publish Project',
+            'Create and publish a new AI project.',
+            'Publish Project',
             'project_management.client_projects'
+        ),
+        (
+            'Manage My Projects',
+            'View, edit and cancel your published projects.',
+            'Manage Projects',
+            'project_editing.manage_projects'
         ),
         (
             'Received Proposals',
@@ -55,7 +61,7 @@
         ),
         (
             'My Profile',
-            'Manage account information and view project statistics.',
+            'Manage account information and project statistics.',
             'Edit Profile',
             'client_management.profile'
         ),
@@ -86,7 +92,7 @@
             <article class="project-card">
 
                 <span class="project-category">
-                    0{{ loop.index }} / WORKSPACE
+                    {{ "%02d"|format(loop.index) }} / WORKSPACE
                 </span>
 
                 <h2>{{ title }}</h2>
