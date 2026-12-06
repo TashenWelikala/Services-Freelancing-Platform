@@ -8,4 +8,5 @@ __pycache__/
 .coverage
 .coverage.*
 htmlcov/
+database/demo_accounts.local.txt
 instance/
