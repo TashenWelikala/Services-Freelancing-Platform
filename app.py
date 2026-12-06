@@ -28,6 +28,7 @@ from review_management import review_management
 from admin_reports import load_reports
 from service_management import browse_services
 from admin_projects import load_admin_projects
+from client_management import client_management
 
 
 app = Flask(__name__)
@@ -51,6 +52,7 @@ app.register_blueprint(assignment_management)
 app.register_blueprint(freelancer_management)
 app.register_blueprint(payment_management)
 app.register_blueprint(review_management)
+app.register_blueprint(client_management)
 
 
 @app.route("/")

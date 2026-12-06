@@ -9,7 +9,9 @@
 
     <header class="project-header">
 
-        <span class="project-eyebrow">CLIENT WORKSPACE</span>
+        <span class="project-eyebrow">
+            CLIENT WORKSPACE
+        </span>
 
         <h1>Your ideas. Our talent.</h1>
 
@@ -52,6 +54,12 @@
             'review_management.reviews'
         ),
         (
+            'My Profile',
+            'Manage account information and view project statistics.',
+            'Edit Profile',
+            'client_management.profile'
+        ),
+        (
             'Discover Freelancers',
             'Find professionals with specialized AI skills.',
             'Browse Freelancers',
@@ -62,6 +70,12 @@
             'Discover opportunities across the platform.',
             'Browse Projects',
             'projects'
+        ),
+        (
+            'Explore Services',
+            'Discover professional AI service offerings.',
+            'Browse Services',
+            'services'
         )
     ] %}
 
@@ -99,8 +113,11 @@
                name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <button class="project-secondary" type="submit">
+        <button class="project-secondary"
+                type="submit">
+
             Sign Out
+
         </button>
 
     </form>
