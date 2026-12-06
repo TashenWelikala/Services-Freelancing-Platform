@@ -40,3 +40,24 @@ POSTs are limited to 3 attempts per hour per client IP. Rate limited requests
 receive a 429 response with a short retry message. The security headers include
 a Content Security Policy that allows the templates' existing inline styles,
 scripts, and event handlers while restricting other resource loading.
+
+## Tests
+
+Install dependencies with `python -m pip install -r requirements.txt` and run
+the mocked unit and route suite with `python -m pytest`. A coverage report for
+the exercised application modules can be generated with:
+
+```powershell
+python -m pytest --cov=app --cov=auth --cov=project_management --cov=project_editing --cov=proposal_management --cov=client_proposals --cov=assignment_management --cov=payment_management --cov=review_management --cov=admin_reports --cov=db --cov-report=term-missing
+```
+The SQL Server metadata checks are marked `sqlserver` and remain skipped unless
+all three settings below are explicitly supplied:
+
+- `TEST_SQLSERVER_CONNECTION_STRING` with an explicit `Database` or
+  `Initial Catalog` value.
+- `TEST_SQLSERVER_DATABASE` matching that connection string and naming a
+  separate disposable database (never `FreelanceDB`).
+- `TEST_SQLSERVER_DISPOSABLE=yes` as an explicit opt-in.
+
+The integration checks verify only schema and advanced-object metadata; they
+do not write rows or execute application procedures.
