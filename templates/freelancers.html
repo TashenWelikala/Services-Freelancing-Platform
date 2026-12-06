@@ -35,6 +35,25 @@
         margin-bottom: 12px;
     }
 
+    .talent-rating {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 14px;
+        margin: 15px 0;
+    }
+
+    .talent-star {
+        color: #B28B36;
+        font-size: 21px;
+    }
+
+    .review-count {
+        color: #53665D;
+        font-size: 12px;
+    }
+
 </style>
 
 <div class="project-workspace">
@@ -56,7 +75,9 @@
 
             <a class="project-button"
                href="{{ url_for('freelancer_management.profile') }}">
+
                 Manage My Profile
+
             </a>
 
         {% endif %}
@@ -98,6 +119,36 @@
 
             <div class="talent-title">
                 {{ freelancer.ProfileTitle }}
+            </div>
+
+            {% set rating = freelancer_ratings.get(
+                freelancer.FreelancerID
+            ) %}
+
+            <div class="talent-rating">
+
+                {% if rating %}
+
+                    <span class="talent-star">★</span>
+
+                    <strong>
+                        {{ "%.1f"|format(rating.average) }}/5
+                    </strong>
+
+                    <span class="review-count">
+                        ({{ rating.count }} reviews)
+                    </span>
+
+                {% else %}
+
+                    <span class="talent-star">☆</span>
+
+                    <span class="review-count">
+                        No reviews yet
+                    </span>
+
+                {% endif %}
+
             </div>
 
             <p>
@@ -169,9 +220,7 @@
 
                 <h2>No freelancers found.</h2>
 
-                <p>
-                    Try searching for a different name or skill.
-                </p>
+                <p>Try searching for a different name or skill.</p>
 
             </div>
 

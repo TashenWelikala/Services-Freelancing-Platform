@@ -24,6 +24,7 @@ from freelancer_management import (
 )
 
 from payment_management import payment_management
+from review_management import review_management
 
 
 app = Flask(__name__)
@@ -46,6 +47,7 @@ app.register_blueprint(client_proposals)
 app.register_blueprint(assignment_management)
 app.register_blueprint(freelancer_management)
 app.register_blueprint(payment_management)
+app.register_blueprint(review_management)
 
 
 @app.route("/")
