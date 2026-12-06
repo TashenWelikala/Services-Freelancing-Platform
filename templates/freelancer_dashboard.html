@@ -2,24 +2,105 @@
 
 {% block content %}
 
-<section class="auth-container">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
 
-    <h1>Freelancer Dashboard.</h1>
-    <p>Discover opportunities and manage your work.</p>
+<div class="project-workspace">
 
-    <a href="{{ url_for('projects') }}">
-        Browse Projects
-    </a>
+    <header class="project-header">
 
-    <form method="POST" action="{{ url_for('auth.logout') }}">
+        <span class="project-eyebrow">
+            FREELANCER WORKSPACE
+        </span>
 
-        <input type="hidden" name="csrf_token"
+        <h1>Your talent. Your future.</h1>
+
+        <p>
+            Discover AI opportunities, submit proposals
+            and build your professional career.
+        </p>
+
+    </header>
+
+    <div class="project-grid">
+
+        <article class="project-card">
+
+            <span class="project-category">
+                01 / OPPORTUNITIES
+            </span>
+
+            <h2>Find Projects</h2>
+
+            <p>
+                Explore available AI projects and connect
+                with potential clients.
+            </p>
+
+            <a class="project-button"
+               href="{{ url_for('projects') }}">
+                Browse Projects
+            </a>
+
+        </article>
+
+        <article class="project-card">
+
+            <span class="project-category">
+                02 / APPLICATIONS
+            </span>
+
+            <h2>My Proposals</h2>
+
+            <p>
+                View your submitted proposals and track
+                their current status.
+            </p>
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'proposal_management.my_proposals'
+               ) }}">
+                View Proposals
+            </a>
+
+        </article>
+
+        <article class="project-card">
+
+            <span class="project-category">
+                03 / SERVICES
+            </span>
+
+            <h2>Explore Services</h2>
+
+            <p>
+                Discover AI service categories across
+                the platform.
+            </p>
+
+            <a class="project-button"
+               href="{{ url_for('services') }}">
+                View Services
+            </a>
+
+        </article>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <button type="submit">Logout</button>
+        <button class="project-secondary" type="submit">
+            Sign Out
+        </button>
 
     </form>
 
-</section>
+</div>
 
 {% endblock %}

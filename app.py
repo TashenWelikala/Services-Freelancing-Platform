@@ -14,6 +14,8 @@ from project_management import (
     browse_projects
 )
 
+from proposal_management import proposal_management
+
 
 app = Flask(__name__)
 
@@ -30,6 +32,7 @@ app.register_blueprint(admin_users)
 app.register_blueprint(admin_catalog)
 app.register_blueprint(admin_profiles)
 app.register_blueprint(project_management)
+app.register_blueprint(proposal_management)
 
 
 @app.route("/")

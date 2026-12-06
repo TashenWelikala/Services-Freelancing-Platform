@@ -29,6 +29,15 @@
                 Post a Project
             </a>
 
+        {% elif session.get('role') == 'Freelancer' %}
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'proposal_management.my_proposals'
+               ) }}">
+                My Proposals
+            </a>
+
         {% endif %}
 
     </header>
@@ -91,9 +100,34 @@
 
                 </div>
 
-                <span class="project-status">
-                    Open
-                </span>
+                <span class="project-status">Open</span>
+
+                {% if session.get('role') == 'Freelancer' %}
+
+                    <div style="margin-top:20px;">
+
+                        <a class="project-button"
+                           href="{{ url_for(
+                               'proposal_management.submit_proposal',
+                               project_id=project.ProjectID
+                           ) }}">
+                            Apply Now
+                        </a>
+
+                    </div>
+
+                {% elif not session.get('user_id') %}
+
+                    <div style="margin-top:20px;">
+
+                        <a class="project-button"
+                           href="{{ url_for('auth.login') }}">
+                            Login to Apply
+                        </a>
+
+                    </div>
+
+                {% endif %}
 
             </article>
 
