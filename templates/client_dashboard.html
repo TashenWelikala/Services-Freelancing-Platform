@@ -26,12 +26,14 @@
 
         <article class="project-card">
 
-            <span class="project-category">01 / PROJECTS</span>
+            <span class="project-category">
+                01 / PROJECTS
+            </span>
 
             <h2>My Projects</h2>
 
             <p>
-                Publish new projects and manage your existing work.
+                Publish new projects and manage existing work.
             </p>
 
             <a class="project-button"
@@ -45,11 +47,37 @@
 
         <article class="project-card">
 
-            <span class="project-category">02 / TALENT</span>
+            <span class="project-category">
+                02 / APPLICATIONS
+            </span>
+
+            <h2>Received Proposals</h2>
+
+            <p>
+                Review freelancer applications,
+                compare bids and hire talent.
+            </p>
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'client_proposals.received_proposals'
+               ) }}">
+                View Proposals
+            </a>
+
+        </article>
+
+        <article class="project-card">
+
+            <span class="project-category">
+                03 / TALENT
+            </span>
 
             <h2>Discover Freelancers</h2>
 
-            <p>Find professionals with specialized AI skills.</p>
+            <p>
+                Find professionals with specialized AI skills.
+            </p>
 
             <a class="project-button"
                href="{{ url_for('freelancers') }}">
@@ -60,11 +88,15 @@
 
         <article class="project-card">
 
-            <span class="project-category">03 / EXPLORE</span>
+            <span class="project-category">
+                04 / EXPLORE
+            </span>
 
             <h2>Explore Projects</h2>
 
-            <p>Discover opportunities across the platform.</p>
+            <p>
+                Discover opportunities across the platform.
+            </p>
 
             <a class="project-button"
                href="{{ url_for('projects') }}">
@@ -82,8 +114,11 @@
                name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <button class="project-secondary" type="submit">
+        <button class="project-secondary"
+                type="submit">
+
             Sign Out
+
         </button>
 
     </form>
