@@ -22,82 +22,69 @@
 
     </header>
 
+    {% set cards = [
+        (
+            'My Projects',
+            'Publish new projects and manage existing work.',
+            'Manage Projects',
+            'project_management.client_projects'
+        ),
+        (
+            'Received Proposals',
+            'Review applications, compare bids and hire talent.',
+            'View Proposals',
+            'client_proposals.received_proposals'
+        ),
+        (
+            'My Assignments',
+            'Monitor hired freelancers and project completion.',
+            'View Assignments',
+            'assignment_management.assignments'
+        ),
+        (
+            'My Payments',
+            'Record and track completed project payments.',
+            'View Payments',
+            'payment_management.payments'
+        ),
+        (
+            'Discover Freelancers',
+            'Find professionals with specialized AI skills.',
+            'Browse Freelancers',
+            'freelancers'
+        ),
+        (
+            'Explore Projects',
+            'Discover opportunities across the platform.',
+            'Browse Projects',
+            'projects'
+        )
+    ] %}
+
     <div class="project-grid">
 
-        <article class="project-card">
+        {% for title, description, button, endpoint in cards %}
 
-            <span class="project-category">01 / PROJECTS</span>
+            <article class="project-card">
 
-            <h2>My Projects</h2>
+                <span class="project-category">
+                    0{{ loop.index }} / WORKSPACE
+                </span>
 
-            <p>Publish new projects and manage existing work.</p>
+                <h2>{{ title }}</h2>
 
-            <a class="project-button"
-               href="{{ url_for('project_management.client_projects') }}">
-                Manage Projects
-            </a>
+                <p>{{ description }}</p>
 
-        </article>
+                <a class="project-button"
+                   href="{{ url_for(endpoint) }}">
 
-        <article class="project-card">
+                    {{ button }}
 
-            <span class="project-category">02 / APPLICATIONS</span>
+                </a>
 
-            <h2>Received Proposals</h2>
+            </article>
 
-            <p>Review applications, compare bids and hire talent.</p>
-
-            <a class="project-button"
-               href="{{ url_for('client_proposals.received_proposals') }}">
-                View Proposals
-            </a>
-
-        </article>
-
-        <article class="project-card">
-
-            <span class="project-category">03 / ASSIGNMENTS</span>
-
-            <h2>My Assignments</h2>
-
-            <p>Monitor hired freelancers and confirm project completion.</p>
-
-            <a class="project-button"
-               href="{{ url_for('assignment_management.assignments') }}">
-                View Assignments
-            </a>
-
-        </article>
-
-        <article class="project-card">
-
-            <span class="project-category">04 / TALENT</span>
-
-            <h2>Discover Freelancers</h2>
-
-            <p>Find professionals with specialized AI skills.</p>
-
-            <a class="project-button"
-               href="{{ url_for('freelancers') }}">
-                Browse Freelancers
-            </a>
-
-        </article>
-
-        <article class="project-card">
-
-            <span class="project-category">05 / EXPLORE</span>
-
-            <h2>Explore Projects</h2>
-
-            <p>Discover opportunities across the platform.</p>
-
-            <a class="project-button"
-               href="{{ url_for('projects') }}">
-                Browse Projects
-            </a>
-
-        </article>
+        {% endfor %}
 
     </div>
 
