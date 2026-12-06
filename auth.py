@@ -18,6 +18,7 @@ from werkzeug.security import (
 )
 
 from db import get_connection
+from extensions import limiter
 
 auth = Blueprint("auth", __name__)
 
@@ -79,6 +80,7 @@ def role_required(*allowed_roles):
 
 
 @auth.route("/register", methods=["GET", "POST"])
+@limiter.limit("3 per hour", methods=["POST"])
 def register():
 
     if request.method == "POST":
@@ -193,6 +195,7 @@ def register():
 
 
 @auth.route("/login", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])
 def login():
 
     if request.method == "POST":
@@ -228,6 +231,7 @@ def login():
 
         session.clear()
 
+        session.permanent = True
         session["user_id"] = user[0]
         session["role"] = user[2]
 
