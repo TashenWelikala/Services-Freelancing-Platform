@@ -2,24 +2,92 @@
 
 {% block content %}
 
-<section class="auth-container">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
 
-    <h1>Client Dashboard.</h1>
-    <p>Find talent and manage your AI projects.</p>
+<div class="project-workspace">
 
-    <a href="{{ url_for('freelancers') }}">
-        Browse Freelancers
-    </a>
+    <header class="project-header">
 
-    <form method="POST" action="{{ url_for('auth.logout') }}">
+        <span class="project-eyebrow">
+            CLIENT WORKSPACE
+        </span>
 
-        <input type="hidden" name="csrf_token"
+        <h1>Your ideas. Our talent.</h1>
+
+        <p>
+            Create projects, discover AI professionals
+            and manage your work.
+        </p>
+
+    </header>
+
+    <div class="project-grid">
+
+        <article class="project-card">
+
+            <span class="project-category">01 / PROJECTS</span>
+
+            <h2>My Projects</h2>
+
+            <p>
+                Publish new projects and manage your existing work.
+            </p>
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'project_management.client_projects'
+               ) }}">
+                Manage Projects
+            </a>
+
+        </article>
+
+        <article class="project-card">
+
+            <span class="project-category">02 / TALENT</span>
+
+            <h2>Discover Freelancers</h2>
+
+            <p>Find professionals with specialized AI skills.</p>
+
+            <a class="project-button"
+               href="{{ url_for('freelancers') }}">
+                Browse Freelancers
+            </a>
+
+        </article>
+
+        <article class="project-card">
+
+            <span class="project-category">03 / EXPLORE</span>
+
+            <h2>Explore Projects</h2>
+
+            <p>Discover opportunities across the platform.</p>
+
+            <a class="project-button"
+               href="{{ url_for('projects') }}">
+                Browse Projects
+            </a>
+
+        </article>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <button type="submit">Logout</button>
+        <button class="project-secondary" type="submit">
+            Sign Out
+        </button>
 
     </form>
 
-</section>
+</div>
 
 {% endblock %}

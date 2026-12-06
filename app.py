@@ -9,6 +9,12 @@ from admin_users import admin_users
 from admin_catalog import admin_catalog
 from admin_profiles import admin_profiles
 
+from project_management import (
+    project_management,
+    browse_projects
+)
+
+
 app = Flask(__name__)
 
 load_dotenv()
@@ -23,6 +29,7 @@ app.register_blueprint(auth)
 app.register_blueprint(admin_users)
 app.register_blueprint(admin_catalog)
 app.register_blueprint(admin_profiles)
+app.register_blueprint(project_management)
 
 
 @app.route("/")
@@ -32,7 +39,7 @@ def home():
 
 @app.route("/projects")
 def projects():
-    return render_template("projects.html")
+    return browse_projects()
 
 
 @app.route("/freelancers")
